@@ -40,9 +40,9 @@ RUN UV_TOOL_DIR=/opt/uv/tools UV_TOOL_BIN_DIR=/usr/local/bin \
 # release; the checksum check stops the build if the download is not the file
 # Google published. Pinned like the others: bump the version and both
 # checksums (from the release's osv-scanner_SHA256SUMS) at a two-week review.
-ARG OSV_SCANNER_VERSION=2.7.0
-ARG OSV_SCANNER_SHA256_AMD64=160c6253e2922e9e0a6a9771c5c4c40a4b3c6090b34a3cdd5e80c96cc2e4218b
-ARG OSV_SCANNER_SHA256_ARM64=4061ef4c021ed3c47f203b818f337e351336cc5cd67c0274fc36bd1dfc728dd7
+ARG OSV_SCANNER_VERSION=2.7.1
+ARG OSV_SCANNER_SHA256_AMD64=fb7dab19a8bd9bbe5c3189f09d4b7ee1820c9553a23bac202648a56efd2f6ee8
+ARG OSV_SCANNER_SHA256_ARM64=983d22fbad9724514e3fcc6acc83b5fa64c5ffa6b0d9f510028f22c1b223ff81
 RUN architecture="$(dpkg --print-architecture)" \
     && if [ "$architecture" = "arm64" ]; then expected_sha256="$OSV_SCANNER_SHA256_ARM64"; else expected_sha256="$OSV_SCANNER_SHA256_AMD64"; fi \
     && curl -fsSL -o /usr/local/bin/osv-scanner \
