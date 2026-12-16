@@ -19,7 +19,7 @@ FROM mcr.microsoft.com/devcontainers/python:3.14
 COPY --from=ghcr.io/astral-sh/uv:0.13.5 /uv /uvx /bin/
 RUN UV_TOOL_DIR=/opt/uv/tools UV_TOOL_BIN_DIR=/usr/local/bin \
     UV_PYTHON_INSTALL_DIR=/opt/uv/python \
-    uv tool install semgrep==1.181.1 \
+    uv tool install semgrep==1.188.0 \
     && UV_TOOL_DIR=/opt/uv/tools UV_TOOL_BIN_DIR=/usr/local/bin \
     UV_PYTHON_INSTALL_DIR=/opt/uv/python \
     uv tool install pip-audit==2.10.1 \
