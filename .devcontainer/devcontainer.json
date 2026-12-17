@@ -57,7 +57,13 @@
     "GIT_CONFIG_KEY_2": "gpg.ssh.allowedSignersFile",
     "GIT_CONFIG_VALUE_2": "/home/vscode/.claude/shared/allowed_signers",
     "GIT_CONFIG_KEY_3": "commit.gpgsign",
-    "GIT_CONFIG_VALUE_3": "${localEnv:GIT_SIGN_COMMITS:true}"
+    "GIT_CONFIG_VALUE_3": "${localEnv:GIT_SIGN_COMMITS:true}",
+
+    // The project's folder on the Mac, so an agent in here can write a
+    // Mac Terminal step that starts with cd "<full path>" (rule 01).
+    // ${localWorkspaceFolder} is the dev container's name for the host
+    // folder; it lives only in the running container, not in a repo file.
+    "MAC_PROJECT_FOLDER": "${localWorkspaceFolder}"
   },
 
   // Claude Code reads the global rules from ~/.claude. Only the pieces the
@@ -83,7 +89,23 @@
   //                      corrections miner can read them. The container sees
   //                      only what it wrote itself, so nothing new is
   //                      exposed to it.
-  // shared/ and skills/ are mounted read-only: the container only reads
+  //   container-gemini/snowball-sprint-demo-app
+  //                      mounted as the container's whole ~/.gemini, where
+  //                      Google Antigravity keeps its settings, permission
+  //                      grants, project list, conversations, and its
+  //                      sign-in for this container. Without it a rebuild
+  //                      erased all of that, including the one-time grant
+  //                      that lets it read the skills folder without asking
+  //                      (December 16, 2026). Like the transcript folder,
+  //                      the container sees only its own.
+  //   antigravity/       the Antigravity plugin: plugin.json plus links into
+  //                      shared/rules/ and skills/. The links are relative
+  //                      (../../shared/rules/...), so they land on the two
+  //                      mounts above. ssh-login-setup.sh points Antigravity
+  //                      at it, so an Antigravity window connected over SSH
+  //                      reads the same rules and skills. Added December 16,
+  //                      2026.
+  // shared/, skills/, and antigravity/ are mounted read-only: the container only reads
   // them, so nothing in it (a package's install script, a hijacked session)
   // can rewrite the rules, the settings, or a skill. Settings changes are
   // made on the Mac, which is the rule anyway. memory/ and the transcript
@@ -94,8 +116,10 @@
     "source=${localEnv:HOME}/.claude/shared,target=/home/vscode/.claude/shared,type=bind,readonly",
     "source=${localEnv:HOME}/.claude/.credentials.json,target=/home/vscode/.claude/.credentials.json,type=bind",
     "source=${localEnv:HOME}/.claude/skills,target=/home/vscode/.claude/skills,type=bind,readonly",
+    "source=${localEnv:HOME}/.claude/antigravity,target=/home/vscode/.claude/antigravity,type=bind,readonly",
     "source=${localEnv:HOME}/.claude/memory,target=/home/vscode/.claude/memory,type=bind",
     "source=${localEnv:HOME}/.claude/container-projects/snowball-sprint-demo-app,target=/home/vscode/.claude/projects,type=bind",
+    "source=${localEnv:HOME}/.claude/container-gemini/snowball-sprint-demo-app,target=/home/vscode/.gemini,type=bind",
     // node_modules lives in a Docker volume (storage inside Colima), not in
     // the repo folder on OneDrive, for the same reason as the .venv above.
     // The volume survives rebuilds; postCreateCommand hands it to the
@@ -108,7 +132,7 @@
   // so this makes sure the login file exists first ("{}" means not logged in),
   // and a missing folder would be created owned by root, so the folders are
   // made here too.
-  "initializeCommand": "mkdir -p ~/.claude/shared ~/.claude/skills ~/.claude/memory ~/.claude/container-projects/snowball-sprint-demo-app && ([ -f ~/.claude/.credentials.json ] || echo '{}' > ~/.claude/.credentials.json)",
+  "initializeCommand": "mkdir -p ~/.claude/shared ~/.claude/skills ~/.claude/memory ~/.claude/container-projects/snowball-sprint-demo-app ~/.claude/container-gemini/snowball-sprint-demo-app && ([ -f ~/.claude/.credentials.json ] || echo '{}' > ~/.claude/.credentials.json)",
 
   // First-time setup when the container is built. Run `claude login`
   // afterward if the shared login file is empty.
