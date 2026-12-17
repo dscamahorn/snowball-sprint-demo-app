@@ -34,3 +34,27 @@ chmod 600 "$AUTHORIZED_KEYS_FILE"
 if command -v gh > /dev/null; then
   gh auth logout --hostname github.com > /dev/null 2>&1 || true
 fi
+
+# Point Google Antigravity at Doug's rules and skills. An Antigravity window
+# connected to this container over SSH reads plugins from the container's
+# own ~/.gemini, not the Mac's, so without this link it sees only the
+# project's AGENTS.md. The plugin folder itself is the read-only
+# antigravity/ mount from the Mac (devcontainer.json). ~/.gemini is not
+# kept across rebuilds, which is why the link is made on every start.
+PLUGIN_SOURCE="$HOME/.claude/antigravity"
+PLUGINS_FOLDER="$HOME/.gemini/config/plugins"
+PLUGIN_LINK="$PLUGINS_FOLDER/claude-config"
+
+if [ ! -d "$PLUGIN_SOURCE" ]; then
+  # An older devcontainer.json without the antigravity/ mount. Nothing to link.
+  echo "No $PLUGIN_SOURCE mount, so Antigravity gets no claude-config plugin here."
+elif [ -d "$PLUGIN_LINK" ] && [ ! -L "$PLUGIN_LINK" ]; then
+  # A real folder is in the way (a plugin built by hand). Never delete it
+  # from a start script; say what to do instead.
+  echo "$PLUGIN_LINK is a folder, not a link, so it was left alone. Remove it and restart the container to use the shared plugin."
+else
+  mkdir -p "$PLUGINS_FOLDER"
+  # -s symbolic, -f replace an old link, -n treat an old link to a folder
+  # as the link itself rather than going inside it.
+  ln -sfn "$PLUGIN_SOURCE" "$PLUGIN_LINK"
+fi

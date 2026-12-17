@@ -53,6 +53,34 @@ RUN architecture="$(dpkg --print-architecture)" \
     && echo "${expected_sha256}  /usr/local/bin/osv-scanner" | sha256sum -c - \
     && chmod 755 /usr/local/bin/osv-scanner
 
+# agy, the Antigravity CLI (Google), so Antigravity can run inside the
+# container the way Claude Code does: with the container's tools and no
+# GitHub key. bin/dev on the Air opens it in its "agy" window. It comes as a
+# tarball holding one program, "antigravity", installed here as agy. Google
+# names the folders and files differently from dpkg ("linux-arm" and
+# "cli_linux_arm64" for arm64, "linux-x64" and "cli_linux_x64" for amd64), so
+# the RUN line picks both names first. The checksum check stops the build if
+# the download is not the file Google published. Pinned like the others, and
+# its own updater is turned off with the ENV line, so the version only moves
+# when this file does: bump the version, the build number, and both checksums
+# (the build number and checksums are in the Homebrew cask antigravity-cli)
+# at a two-week review. Its sign-in and settings live in ~/.gemini, which
+# devcontainer.json mounts from the Mac, so they survive a rebuild.
+ARG AGY_VERSION=1.5.32
+ARG AGY_BUILD=6473668667244544
+ARG AGY_SHA256_AMD64=e27ebe5049e0dd31d5d7340ac02375e15cacc892e879050343ad2446ffb35a5b
+ARG AGY_SHA256_ARM64=81645d3773b58e47a172b714110cc86ac98ff3533d60bd6169b736234817fa32
+ENV AGY_CLI_DISABLE_AUTO_UPDATE=true
+RUN architecture="$(dpkg --print-architecture)" \
+    && if [ "$architecture" = "arm64" ]; then folder="linux-arm"; file="cli_linux_arm64"; expected_sha256="$AGY_SHA256_ARM64"; else folder="linux-x64"; file="cli_linux_x64"; expected_sha256="$AGY_SHA256_AMD64"; fi \
+    && curl -fsSL -o /tmp/agy.tar.gz \
+    "https://storage.googleapis.com/antigravity-public/antigravity-cli/${AGY_VERSION}-${AGY_BUILD}/${folder}/${file}.tar.gz" \
+    && echo "${expected_sha256}  /tmp/agy.tar.gz" | sha256sum -c - \
+    && mkdir /tmp/agy \
+    && tar -xzf /tmp/agy.tar.gz -C /tmp/agy \
+    && install -m 755 /tmp/agy/antigravity /usr/local/bin/agy \
+    && rm -rf /tmp/agy /tmp/agy.tar.gz
+
 # Node, copied from the official Node image, because this Python image
 # has none. Node goes in here, at build time, so the npm 12 lines below
 # can run and nothing npm-related is left for postCreateCommand. (The node
