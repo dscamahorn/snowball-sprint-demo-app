@@ -52,3 +52,10 @@ One entry per merged branch, written before the merge from Doug's answers. "none
 - Outcome: Measured on 2026-11-03: osv-scanner went from one critical finding in certifi and four high in pyasn1 to one medium finding (minimatch, a development package); the app loaded and /health answered 200.
 - Lesson: none
 - Client said: none
+
+### agy-in-container
+- Merged: 2026-12-17
+- Outcome: Measured on 2026-12-17: the image built with agy's checksum check passing, `agy --version` printed 1.5.32, and AGY_CLI_DISABLE_AUTO_UPDATE was true (the rollout's build test).
+- Lesson: none
+- Client said: none
+- Confirmed: Doug, close lines, 2026-12-17
