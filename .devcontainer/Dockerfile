@@ -17,12 +17,15 @@ FROM mcr.microsoft.com/devcontainers/python:3.14
 # is unaffected.
 # The versions are pinned on purpose: bump them at a two-week review.
 COPY --from=ghcr.io/astral-sh/uv:0.13.5 /uv /uvx /bin/
+# --python 3.14 pins the Python each scanner runs on, like its version: left
+# out, uv takes the newest Python, and Semgrep 1.188.0 crashed on 3.15
+# (December 17, 2026, the stack-security skill).
 RUN UV_TOOL_DIR=/opt/uv/tools UV_TOOL_BIN_DIR=/usr/local/bin \
     UV_PYTHON_INSTALL_DIR=/opt/uv/python \
-    uv tool install semgrep==1.188.0 \
+    uv tool install --python 3.14 semgrep==1.189.0 \
     && UV_TOOL_DIR=/opt/uv/tools UV_TOOL_BIN_DIR=/usr/local/bin \
     UV_PYTHON_INSTALL_DIR=/opt/uv/python \
-    uv tool install pip-audit==2.10.1 \
+    uv tool install --python 3.14 pip-audit==2.10.1 \
     && UV_PYTHON_INSTALL_DIR=/opt/uv/python uv python install 3.14 \
     && chmod -R a+rX /opt/uv
 # The "uv python install" line makes sure /opt/uv/python holds a Python on
